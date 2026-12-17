@@ -1,0 +1,200 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9ca32f9e-45e4-45c4-9a47-f5210e214d75",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://news.google.com/rss/search?q=intelligence+artificielle&hl=fr",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d6da4ce0-7e0b-4bbd-a6a2-a7ed1fd981c3",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "d256f4f1-f893-4912-bc3c-35b72962755e",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "aaf8377f-e2b8-4ba6-916d-3ddd0b2bab24",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "subject": "test n8n resume mail",
+        "emailType": "text",
+        "message": "={{ $json.output }}",
+        "options": {
+          "appendAttribution": true
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        736,
+        16
+      ],
+      "id": "4ee574d4-b3c9-461c-8680-0223558b2680",
+      "name": "Send a message",
+      "webhookId": "ccd414b5-0ef6-424c-b4d1-6141f16a7ec5"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Voici les articles à résumer :\n{{ JSON.stringify($json.data) }}",
+        "options": {
+          "systemMessage": "Tu es un assistant de veille technologique.\nRésume chaque article en 2 phrases en français.\nDonne pour chacun le titre et le lien.\nN'invente rien : utilise uniquement les informations fournies."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        896,
+        0
+      ],
+      "id": "15cab675-f5d4-49b8-a910-5cb565cd586b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        768,
+        208
+      ],
+      "id": "4ede6265-9a5f-471e-8960-c603d612c465",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "kfmN2u2gKOCIf3Bh",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4a24cd8a-174f-49cf-a5d1-cdbd8b71f524",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2ca7e68d27b69305c37dd96eed7cb04941669bedc16d493094a3c4f343582bc2"
+  },
+  "nodeGroups": [],
+  "id": "yrNRttJDL7OQCIrf",
+  "tags": []
+}
